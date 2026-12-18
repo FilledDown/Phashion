@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phashion: find creators who dress like you</title>
+<meta name="description" content="Pick your style, show us your clothes, and Phashion finds the Instagram, TikTok, YouTube and X creators who dress like you.">
+<meta name="theme-color" content="#FBFAF7">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'><rect width='2' height='4' fill='%232F3CFF'/><rect x='2' width='2' height='4' fill='%230F0F11'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./">Phashion</a>
+  <button class="restart" id="restart" type="button" hidden>Start over</button>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <h1>
+        <span><span>Find the people</span></span>
+        <span><span>who dress</span></span>
+        <span><span class="hl">like you.</span></span>
+      </h1>
+      <p>Pick the looks you love, show us what's in your closet, and Phashion matches you with creators on Instagram, TikTok, YouTube and X who wear it best.</p>
+      <button class="go big" id="start" type="button">Find my creators <span class="arrow">→</span></button>
+      <ul class="facts">
+        <li><b>21</b> creators</li>
+        <li><b>9</b> styles</li>
+        <li><b>4</b> platforms</li>
+      </ul>
+    </div>
+    <div class="reel" id="reel" aria-hidden="true"></div>
+  </section>
+
+  <section class="flow" id="flow" hidden>
+    <div class="progress"><span></span><span></span><span></span></div>
+
+    <div class="step" data-step="1">
+      <h2>Which of these would you actually wear?</h2>
+      <p class="sub">Pick up to three. Order matters, your first pick counts the most.</p>
+      <div class="looks" id="looks"></div>
+    </div>
+
+    <div class="step" data-step="2">
+      <h2>Who do you dress for?</h2>
+      <div class="pills" id="dresses">
+        <button type="button" data-v="men">Menswear</button>
+        <button type="button" data-v="women">Womenswear</button>
+        <button type="button" data-v="all">Both</button>
+      </div>
+      <h2 class="second">Where do you scroll?</h2>
+      <div class="pills" id="where"></div>
+    </div>
+
+    <div class="step" data-step="3">
+      <h2>Show us your clothes.</h2>
+      <p class="sub">Drop a few outfit photos and we'll read the colors you really wear. Or just tap them below.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/*" multiple>
+        <strong>Drop outfit photos here</strong>
+        <span>or click to pick some. They never leave your browser.</span>
+      </label>
+      <div class="shots" id="shots"></div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="flow-nav">
+      <button class="back" id="back" type="button">Back</button>
+      <span class="count" id="count"></span>
+      <button class="go" id="next" type="button">Next <span class="arrow">→</span></button>
+    </div>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <div class="you">
+      <div>
+        <p class="label">Your style</p>
+        <h2 id="you-title"></h2>
+      </div>
+      <div class="you-colors" id="you-colors"></div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="cards" id="cards"></div>
+
+    <h2 class="block">Tricks for your style</h2>
+    <div class="tricks" id="tricks"></div>
+
+    <h2 class="block">Keep digging</h2>
+    <p class="sub">Live searches for your styles, straight into each app.</p>
+    <div class="dig" id="dig"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Phashion links to public creator profiles and isn't affiliated with any of them.</span>
+  <span>Photos from StockSnap, CC0.</span>
+</footer>
+</body>
+</html>
