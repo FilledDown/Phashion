@@ -1,38 +1,12 @@
-import { colors, creators, styles } from './data.js'
+import { CUTS } from './flats.js'
+import { VIBES } from './dna.js'
 
-const RANK = [1, 0.75, 0.55]
+export const TIERS = ['', '$', '$$', '$$$', '$$$$']
+export const TIER_NOTE = ['', 'under $60', '$60 to $150', '$150 to $400', '$400 and up']
 
-export function hexToLab(hex) {
-  const n = parseInt(hex.slice(1), 16)
-  const lin = (c) => {
-    c /= 255
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  }
-  const r = lin(n >> 16), g = lin((n >> 8) & 255), b = lin(n & 255)
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ]
-}
-
-export const labDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
-
-export function nearestColor(lab) {
-  let best = colors[0], bd = Infinity
-  for (const c of colors) {
-    const d = labDist(lab, hexToLab(c[1]))
-    if (d < bd) { bd = d; best = c }
-  }
-  return best
-}
-
-function styleVector(list, weights) {
+function vibeVector(sum) {
   const v = {}
-  list.forEach((s, i) => { v[s] = weights ? weights[i] ?? 0.5 : 1 })
+  for (const [k, p] of sum.vibes) v[k] = p
   return v
 }
 
@@ -43,30 +17,49 @@ function cosine(a, b) {
   return na && nb ? dot / Math.sqrt(na * nb) : 0
 }
 
-// how well the user's colors sit inside a creator's palette. 0.12 in oklab is roughly "same family"
-function paletteFit(userHexes, creatorHexes) {
-  if (!userHexes.length) return null
-  const theirs = creatorHexes.map(hexToLab)
-  let total = 0
-  for (const hex of userHexes) {
-    const lab = hexToLab(hex)
-    const d = Math.min(...theirs.map((t) => labDist(lab, t)))
-    total += Math.exp(-d / 0.12)
-  }
-  return total / userHexes.length
-}
+const listVector = (list) => Object.fromEntries(list.map((k, i) => [k, [1, 0.7, 0.5][i] ?? 0.4]))
 
-export function rank(profile) {
-  const mine = styleVector(profile.styles)
+const dressFit = (mine, theirs) => (!theirs || theirs === 'all' || mine === 'all' || mine === theirs ? 1 : 0.4)
+
+export function rankCreators(sum, dresses, creators) {
+  const mine = vibeVector(sum)
   return creators
     .map((c) => {
-      const style = cosine(mine, styleVector(c.styles, RANK))
-      const palette = paletteFit(profile.colors, [...new Set(c.styles.flatMap((s) => styles[s].palette))])
-      let score = palette === null ? style : style * 0.75 + palette * 0.25
-      if (profile.dresses !== 'all' && c.dresses !== 'all' && c.dresses !== profile.dresses) score *= 0.55
-      const shared = c.styles.filter((s) => profile.styles.includes(s))
+      const score = cosine(mine, listVector(c.vibes)) * dressFit(dresses, c.dresses)
+      const shared = c.vibes.filter((v) => mine[v])
       return { ...c, score, shared }
     })
     .filter((c) => c.shared.length)
     .sort((a, b) => b.score - a.score)
+}
+
+export function rankBrands(sum, dresses, budget, brands) {
+  const mine = vibeVector(sum)
+  const cuts = sum.cuts.slice(0, 2).map(([k]) => k)
+  return brands
+    .filter((b) => b.tier <= budget)
+    .map((b) => {
+      const vibe = cosine(mine, listVector(b.vibes))
+      const cutHit = b.fits.find((f) => cuts.includes(f))
+      const fitHit = b.fits.includes(sum.fit)
+      // brands right at the budget are usually the upgrade people are after, so they get a small push
+      const tier = 1 - (budget - b.tier) * 0.12
+      // fit only counts once the brand is in the right world at all, otherwise every baggy brand floats up
+      const score = vibe > 0 ? (vibe * 0.65 + (cutHit ? 0.2 : 0) + (fitHit ? 0.1 : 0)) * tier * dressFit(dresses, b.dresses) : 0
+      const why = []
+      if (cutHit) why.push(`${CUTS[cutHit].name.toLowerCase()} ${cutHit === 'wide' ? 'pants' : 'jeans'}`)
+      if (fitHit && !cutHit) why.push(`${sum.fit} fits`)
+      const sharedVibes = b.vibes.filter((v) => mine[v]).map((v) => VIBES[v])
+      if (sharedVibes.length) why.push(sharedVibes.join(' + ').toLowerCase())
+      return { ...b, score, why }
+    })
+    .filter((b) => b.score > 0.15)
+    .sort((a, b) => b.score - a.score)
+}
+
+export const searchLinks = {
+  tiktok: (q) => `https://www.tiktok.com/search?q=${encodeURIComponent(q)}`,
+  pinterest: (q) => `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`,
+  youtube: (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`,
+  instagram: (q) => `https://www.instagram.com/explore/tags/${q.replace(/[^a-z]/gi, '').toLowerCase()}/`,
 }

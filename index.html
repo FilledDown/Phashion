@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phashion: find creators who dress like you</title>
-<meta name="description" content="Pick your style, show us your clothes, and Phashion finds the Instagram, TikTok, YouTube and X creators who dress like you.">
+<title>Phashion: find your fit</title>
+<meta name="description" content="Swipe through outfits, pick between cuts, and Phashion works out your style: the fit, the jeans, the brands in your budget and the creators worth following.">
 <meta name="theme-color" content="#FBFAF7">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'><rect width='2' height='4' fill='%232F3CFF'/><rect x='2' width='2' height='4' fill='%230F0F11'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,90 +16,127 @@
 <body>
 <header class="top">
   <a class="logo" href="./">Phashion</a>
-  <button class="restart" id="restart" type="button" hidden>Start over</button>
+  <div class="top-right">
+    <span class="step-label" id="step-label"></span>
+    <button class="restart" id="restart" type="button" hidden>Start over</button>
+  </div>
 </header>
 
 <main>
-  <section class="hero" id="hero">
+  <section class="screen hero" id="hero">
     <div class="hero-copy">
       <h1>
-        <span><span>Find the people</span></span>
-        <span><span>who dress</span></span>
-        <span><span class="hl">like you.</span></span>
+        <span><span>Find your</span></span>
+        <span><span class="hl">fit.</span></span>
       </h1>
-      <p>Pick the looks you love, show us what's in your closet, and Phashion matches you with creators on Instagram, TikTok, YouTube and X who wear it best.</p>
-      <button class="go big" id="start" type="button">Find my creators <span class="arrow">→</span></button>
+      <p>Swipe through outfits, pick between cuts, and Phashion works out your style: the fit, the jeans, the brands in your budget and the creators worth following.</p>
+      <p class="label">Start swiping</p>
+      <div class="starts" id="starts">
+        <button class="go big" type="button" data-v="men">Menswear <span class="arrow">→</span></button>
+        <button class="go big alt" type="button" data-v="women">Womenswear <span class="arrow">→</span></button>
+        <button class="go big alt" type="button" data-v="all">Both <span class="arrow">→</span></button>
+      </div>
       <ul class="facts">
-        <li><b>21</b> creators</li>
-        <li><b>9</b> styles</li>
-        <li><b>4</b> platforms</li>
+        <li><b>32</b> outfits</li>
+        <li><b>51</b> brands</li>
+        <li><b>12</b> aesthetics</li>
       </ul>
     </div>
     <div class="reel" id="reel" aria-hidden="true"></div>
   </section>
 
-  <section class="flow" id="flow" hidden>
-    <div class="progress"><span></span><span></span><span></span></div>
-
-    <div class="step" data-step="1">
-      <h2>Which of these would you actually wear?</h2>
-      <p class="sub">Pick up to three. Order matters, your first pick counts the most.</p>
-      <div class="looks" id="looks"></div>
-    </div>
-
-    <div class="step" data-step="2">
-      <h2>Who do you dress for?</h2>
-      <div class="pills" id="dresses">
-        <button type="button" data-v="men">Menswear</button>
-        <button type="button" data-v="women">Womenswear</button>
-        <button type="button" data-v="all">Both</button>
+  <section class="screen lab" id="lab" hidden>
+    <div class="deck-side">
+      <div class="deck" id="deck"></div>
+      <div class="deck-buttons">
+        <button class="round nope" id="nope" type="button" aria-label="Not for me">✕</button>
+        <button class="round love" id="love" type="button" aria-label="Love it">★</button>
+        <button class="round like" id="like" type="button" aria-label="I'd wear it">♥</button>
       </div>
-      <h2 class="second">Where do you scroll?</h2>
-      <div class="pills" id="where"></div>
+      <p class="keys">← nope · → like · ↑ love, or drag the card</p>
     </div>
-
-    <div class="step" data-step="3">
-      <h2>Show us your clothes.</h2>
-      <p class="sub">Drop a few outfit photos and we'll read the colors you really wear. Or just tap them below.</p>
-      <label class="drop" id="drop">
-        <input type="file" id="file" accept="image/*" multiple>
-        <strong>Drop outfit photos here</strong>
-        <span>or click to pick some. They never leave your browser.</span>
-      </label>
-      <div class="shots" id="shots"></div>
-      <div class="swatches" id="swatches"></div>
-    </div>
-
-    <div class="flow-nav">
-      <button class="back" id="back" type="button">Back</button>
-      <span class="count" id="count"></span>
-      <button class="go" id="next" type="button">Next <span class="arrow">→</span></button>
-    </div>
+    <aside class="live">
+      <p class="label">Your style so far</p>
+      <h2 id="live-title">Swipe to start</h2>
+      <div class="bars" id="live-bars"></div>
+      <div class="live-row">
+        <div><p class="label">Fit</p><strong id="live-fit">-</strong></div>
+        <div><p class="label">Jeans</p><strong id="live-cut">-</strong></div>
+        <div><p class="label">Season</p><strong id="live-season">-</strong></div>
+      </div>
+      <p class="label">Colors you keep liking</p>
+      <div class="dots" id="live-colors"></div>
+      <div class="meter"><span id="meter"></span></div>
+    </aside>
   </section>
 
-  <section class="results" id="results" hidden>
-    <div class="you">
-      <div>
-        <p class="label">Your style</p>
-        <h2 id="you-title"></h2>
-      </div>
-      <div class="you-colors" id="you-colors"></div>
-    </div>
-    <div class="filters" id="filters"></div>
-    <div class="cards" id="cards"></div>
+  <section class="screen wardrobe" id="wardrobe" hidden>
+    <h2>Build your wardrobe.</h2>
+    <p class="sub">Up to two favorites in each row. Skip anything you don't care about.</p>
+    <div id="groups"></div>
+    <button class="go big" id="to-budget" type="button">Next <span class="arrow">→</span></button>
+  </section>
 
-    <h2 class="block">Tricks for your style</h2>
+  <section class="screen last" id="last" hidden>
+    <h2>Last thing.</h2>
+    <p class="label">What do you usually spend on one piece?</p>
+    <div class="tiers" id="tiers"></div>
+    <button class="go big" id="build" type="button">Build my style <span class="arrow">→</span></button>
+  </section>
+
+  <section class="screen results" id="results" hidden>
+    <div class="dna" id="dna"></div>
+
+    <div class="block-head">
+      <h2>Brands in your budget</h2>
+      <div class="chips" id="budget-chips"></div>
+    </div>
+    <div class="brands" id="brands"></div>
+
+    <div class="block-head">
+      <h2>Creators who dress like this</h2>
+    </div>
+    <div class="cards" id="creators"></div>
+
+    <div class="block-head">
+      <h2>Live from YouTube</h2>
+      <p class="sub">Real channels posting your exact style right now, smaller ones first.</p>
+    </div>
+    <div id="live-yt"></div>
+
+    <div class="block-head">
+      <h2>Go deeper</h2>
+      <p class="sub">Searches built from your style. This is where the niche creators are.</p>
+    </div>
+    <div class="dig" id="dig"></div>
+
+    <div class="block-head">
+      <h2>How to wear it</h2>
+    </div>
     <div class="tricks" id="tricks"></div>
 
-    <h2 class="block">Keep digging</h2>
-    <p class="sub">Live searches for your styles, straight into each app.</p>
-    <div class="dig" id="dig"></div>
+    <div class="block-head" id="closet-head">
+      <h2>Your closet</h2>
+      <p class="sub">Add photos of clothes you already own. Phashion reads each color and builds outfits out of them. Photos stay on this device.</p>
+    </div>
+    <div class="closet">
+      <form class="add" id="add-form">
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="image/*" multiple>
+          <strong>Add clothes</strong>
+          <span>Drop photos or click. One item per photo works best.</span>
+        </label>
+        <div class="pending" id="pending"></div>
+      </form>
+      <div class="items" id="items"></div>
+    </div>
+    <div class="outfits" id="outfits"></div>
   </section>
 </main>
 
 <footer class="foot">
-  <span>Phashion links to public creator profiles and isn't affiliated with any of them.</span>
-  <span>Photos from StockSnap, CC0.</span>
+  <span>Phashion links to public creator profiles and brand sites and isn't affiliated with any of them.</span>
+  <span>Outfit photos from StockSnap and Wikimedia Commons, credited in img/CREDITS.txt.</span>
 </footer>
 </body>
 </html>

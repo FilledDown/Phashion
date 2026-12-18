@@ -1,18 +1,16 @@
 # Phashion
 
-Pick the looks you'd wear, drop in a few outfit photos, and Phashion matches you with fashion creators on Instagram, TikTok, YouTube and X who dress the same way. It also gives you style tricks for your picks and live searches for each platform.
-
-Live: https://filleddown.github.io/phashion/
+Swipe through real outfits, pick the jeans, tops, jackets and shoes you'd actually wear, and Phashion works out your style. You get your fit, your aesthetic mix, the brands in your budget, creators who dress like that, and outfits built from photos of your own closet.
 
 ## Run it
 
-No build step, no dependencies. Any static server works:
+Static site, no build step:
 
 ```
 python -m http.server 8000
 ```
 
-then open http://localhost:8000. Opening `index.html` straight from disk won't work because it uses ES modules.
+then open http://localhost:8000. It has to be served (ES modules and `fetch` for the data files don't work from `file://`).
 
 Tests (Node 18+):
 
@@ -20,20 +18,19 @@ Tests (Node 18+):
 npm test
 ```
 
-## How the matching works
+## How it works
 
-- Your picks become a style vector: your first pick counts the most. Each creator gets one too, from the styles they're known for. The two are compared with cosine similarity.
-- Uploaded photos get shrunk to 80px, and the middle of the frame (where the outfit usually is) gets clustered with k-means in OKLab. Skin-colored pixels are skipped. Each cluster snaps to the nearest of 20 named clothing colors.
-- Those colors get checked against every creator's style palettes. Color is 25% of the score, style is 75%.
-- Menswear/womenswear only lowers a score. It never hides anyone.
+- **The swipe deck learns.** Every outfit is tagged with its aesthetic, fit, jeans cut and season. Likes and nopes move scores per tag. The next card is the one whose tags it has seen least, so 16 swipes cover a lot of ground instead of showing you the same look over and over.
+- **Wardrobe picks.** One screen of drawn garments (6 jeans cuts, 7 tops, 6 jackets, 6 shoes), up to two favorites each. The drawings are generated from measurements in `src/flats.js`. A picked cut always beats what the swipes hinted at.
+- **Brands** come from `data/brands.json`: 51 brands with a price tier, the aesthetics they fit and the cuts they're known for. Ranking is cosine similarity on aesthetics plus a bonus for matching cuts and fits. The bonus only applies once the brand's style actually overlaps yours, and nothing over budget shows up.
+- **Creators**: `data/creators.json` holds hand-checked profiles. With a YouTube Data API key (entered in the app, kept in localStorage), `src/youtube.js` searches videos for your exact style. Channels that show up across several of your searches rank higher, and giant channels get pushed down so smaller creators surface. The "Go deeper" searches open TikTok, Pinterest, Instagram and YouTube with queries built from your results.
+- **Closet.** Photos go into IndexedDB and never leave the device. Each photo's color is read by clustering the middle of the image in OKLab and throwing out whatever matches the border (usually the floor or wall). Outfits are every top × bottom (× jacket), plus the best-matching shoes. They're scored on color harmony (neutrals go with anything, close hues work, clashing hues don't), on whether the item is a type you picked, and on the colors you liked while swiping.
 
-Photos never get uploaded anywhere. Everything runs in the browser, and your answers are saved in localStorage.
+## Adding data
 
-## Files
+- Outfits: add a photo to `img/` and a row to `data/outfits.json` with its tags.
+- Creators and brands: add rows to their JSON files.
 
-- `src/data.js`: styles, tips, colors and the creator list
-- `src/match.js`: OKLab conversion and ranking
-- `src/palette.js`: reading colors out of photos
-- `src/app.js`: the UI
+The tests check that every row uses known tags.
 
-The creator list is hand-picked and only links to public profiles. Photos are CC0 from StockSnap, credited in `img/CREDITS.txt`.
+Photo credits are in `img/CREDITS.txt`.

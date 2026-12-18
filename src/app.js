@@ -1,151 +1,250 @@
-import { colors, platforms, styles } from './data.js'
-import { rank } from './match.js'
-import { colorsFromImage } from './palette.js'
+import { CUTS, JACKETS, SHOES, TOP_KINDS, jacketFlat, jeans, shoeFlat, topFlat } from './flats.js'
+import { FITS, PICKS, SEASONS, VIBES, fresh, nextCard, pick, queries, summary, swipe, title } from './dna.js'
+import { allItems, buildOutfits, readColor, removeItem, saveItem } from './closet.js'
+import { TIERS, TIER_NOTE, rankBrands, rankCreators, searchLinks } from './match.js'
+import { compact, findChannels } from './youtube.js'
+import { cutTips, fitTips, seasonTips, vibeTips } from './tips.js'
 
 const $ = (s) => document.querySelector(s)
-const fresh = () => ({ styles: [], dresses: 'all', where: Object.keys(platforms), colors: [], done: false })
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const ease = 'cubic-bezier(.2,.8,.2,1)'
+const SWIPES = 16
+const draw = { pants: jeans, tops: topFlat, jackets: jacketFlat, shoes: shoeFlat }
+const animated = (svg) => svg.replace(/class="line"/g, 'class="line" pathLength="1"')
 
-let profile = { ...fresh(), ...JSON.parse(localStorage.getItem('phashion') || '{}') }
-let step = 1
-let filter = null
+const [outfits, brands, creators] = await Promise.all(
+  ['data/outfits.json', 'data/brands.json', 'data/creators.json'].map((u) => fetch(u).then((r) => r.json())),
+)
 
-const save = () => localStorage.setItem('phashion', JSON.stringify(profile))
+const saved = JSON.parse(localStorage.getItem('phashion3') || 'null')
+let dna = saved?.dna?.picks ? saved.dna : fresh()
+let dresses = saved?.dresses || 'all'
+let budget = saved?.budget || 2
+let ytKey = localStorage.getItem('phashion-yt') || ''
+
+const save = (done) => localStorage.setItem('phashion3', JSON.stringify({ dna, dresses, budget, done }))
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function swap(fn) {
-  if (document.startViewTransition && !calm) document.startViewTransition(fn)
-  else fn()
+function show(id, label = '') {
+  const go = () => {
+    document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== id })
+    $('#restart').hidden = id === 'hero'
+    $('#step-label').textContent = label
+    scrollTo({ top: 0 })
+  }
+  if (document.startViewTransition && !calm) document.startViewTransition(go)
+  else go()
 }
 
-function shake(el) {
-  el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 320 })
-}
-
-function show(screen) {
-  $('#hero').hidden = screen !== 'hero'
-  $('#flow').hidden = screen !== 'flow'
-  $('#results').hidden = screen !== 'results'
-  $('#restart').hidden = screen === 'hero'
-  scrollTo({ top: 0 })
-}
-
-const reelPics = ['minimal', 'extra1', 'quiet', 'romantic', 'street', 'extra4', 'casual', 'extra2', 'tailored', 'color', 'extra5', 'vintage', 'extra3', 'workwear', 'extra6']
+const reelPics = outfits.filter((_, i) => i % 2 === 0).slice(0, 15).map((o) => o.img)
 for (let c = 0; c < 3; c++) {
   const col = document.createElement('div')
   col.className = 'col'
-  const pics = reelPics.slice(c * 5, c * 5 + 5)
+  const pics = reelPics.filter((_, i) => i % 3 === c)
   for (const p of [...pics, ...pics]) {
     const img = document.createElement('img')
-    img.src = `img/${p}.jpg`
+    img.src = p
     img.alt = ''
     col.append(img)
   }
   $('#reel').append(col)
 }
 
-for (const [id, s] of Object.entries(styles)) {
-  const b = document.createElement('button')
-  b.type = 'button'
-  b.className = 'look'
-  b.dataset.id = id
-  b.innerHTML = `<img src="${s.img}" alt=""><span class="name">${s.name}</span><span class="pick"></span>`
-  b.onclick = () => {
-    const i = profile.styles.indexOf(id)
-    if (i >= 0) profile.styles.splice(i, 1)
-    else if (profile.styles.length < 3) profile.styles.push(id)
-    else return shake($('#count'))
-    save()
-    paintLooks()
-  }
-  $('#looks').append(b)
+const deck = $('#deck')
+let card = null
+
+const deckFor = () => outfits.filter((o) => dresses === 'all' || o.dresses === dresses || o.dresses === 'all')
+const swipeCount = () => Math.min(SWIPES, deckFor().length)
+
+function dealCard() {
+  const o = nextCard(dna, deckFor())
+  if (!o || dna.swiped.length >= swipeCount()) return startWardrobe()
+  const el = document.createElement('div')
+  el.className = 'card'
+  el.innerHTML = `<img src="${o.img}" alt="" draggable="false">
+    <span class="stamp nope">Nope</span><span class="stamp like">Like</span><span class="stamp love">Love</span>
+    <div class="card-tags">${o.vibes.map((v) => `<span>${VIBES[v]}</span>`).join('')}<span>${SEASONS[o.season]}</span></div>`
+  deck.prepend(el)
+  el.animate([{ transform: 'translateY(24px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: ease })
+  card = { el, o }
+  drag(el)
 }
 
-function paintLooks() {
-  document.querySelectorAll('.look').forEach((b) => {
-    const i = profile.styles.indexOf(b.dataset.id)
-    b.classList.toggle('on', i >= 0)
-    b.querySelector('.pick').textContent = i >= 0 ? i + 1 : ''
+function decide(verdict) {
+  if (!card) return
+  const { el, o } = card
+  card = null
+  swipe(dna, o, verdict)
+  save(false)
+  const x = verdict < 0 ? -1 : verdict === 1 ? 1 : 0
+  const y = verdict === 2 ? -1 : 0
+  el.classList.add(verdict < 0 ? 'out-nope' : verdict === 2 ? 'out-love' : 'out-like')
+  el.animate(
+    [{ transform: el.style.transform || 'none' }, { transform: `translate(${x * 140}%, ${y * 120}%) rotate(${x * 22}deg)`, opacity: 0 }],
+    { duration: 420, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' },
+  ).finished.then(() => el.remove())
+  paintLive()
+  setTimeout(dealCard, 120)
+}
+
+function drag(el) {
+  let start = null
+  el.addEventListener('pointerdown', (e) => {
+    start = { x: e.clientX, y: e.clientY }
+    el.setPointerCapture(e.pointerId)
+    el.style.transition = 'none'
   })
-  paintNav()
+  el.addEventListener('pointermove', (e) => {
+    if (!start) return
+    const dx = e.clientX - start.x, dy = e.clientY - start.y
+    el.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.06}deg)`
+    el.style.setProperty('--nope', Math.max(0, -dx / 120))
+    el.style.setProperty('--like', Math.max(0, dx / 120))
+    el.style.setProperty('--love', Math.max(0, -dy / 120 - Math.abs(dx) / 240))
+  })
+  const end = (e) => {
+    if (!start) return
+    const dx = e.clientX - start.x, dy = e.clientY - start.y
+    start = null
+    if (dy < -110 && Math.abs(dx) < 120) return decide(2)
+    if (dx > 110) return decide(1)
+    if (dx < -110) return decide(-1)
+    el.style.transition = `transform .45s ${ease}`
+    el.style.transform = ''
+    for (const k of ['--nope', '--like', '--love']) el.style.setProperty(k, 0)
+  }
+  el.addEventListener('pointerup', end)
+  el.addEventListener('pointercancel', end)
 }
 
-for (const [id, p] of Object.entries(platforms)) {
-  const b = document.createElement('button')
-  b.type = 'button'
-  b.dataset.v = id
-  b.style.setProperty('--dot', p.color)
-  b.innerHTML = `<i></i>${p.name}`
-  b.onclick = () => {
-    const i = profile.where.indexOf(id)
-    if (i >= 0 && profile.where.length === 1) return shake(b)
-    if (i >= 0) profile.where.splice(i, 1)
-    else profile.where.push(id)
-    save()
-    paintPills()
-  }
-  $('#where').append(b)
-}
-
-document.querySelectorAll('#dresses button').forEach((b) => {
-  b.onclick = () => {
-    profile.dresses = b.dataset.v
-    save()
-    paintPills()
-  }
+$('#nope').onclick = () => decide(-1)
+$('#like').onclick = () => decide(1)
+$('#love').onclick = () => decide(2)
+addEventListener('keydown', (e) => {
+  if ($('#lab').hidden) return
+  if (e.key === 'ArrowLeft') decide(-1)
+  if (e.key === 'ArrowRight') decide(1)
+  if (e.key === 'ArrowUp') { e.preventDefault(); decide(2) }
 })
 
-function paintPills() {
-  document.querySelectorAll('#dresses button').forEach((b) => b.classList.toggle('on', b.dataset.v === profile.dresses))
-  document.querySelectorAll('#where button').forEach((b) => b.classList.toggle('on', profile.where.includes(b.dataset.v)))
+function paintLive() {
+  const sum = summary(dna)
+  const n = dna.swiped.length
+  const total = swipeCount()
+  $('#meter').style.width = `${(n / total) * 100}%`
+  $('#step-label').textContent = `${Math.min(n + 1, total)} / ${total}`
+  $('#live-title').textContent = n < 3 ? 'Keep going' : title(sum)
+  const bars = $('#live-bars')
+  const top = sum.vibes.slice(0, 5)
+  bars.innerHTML = top.length
+    ? top.map(([k, p]) => `<div class="bar"><span>${VIBES[k]}</span><i style="--w:${Math.round(p * 100)}%"></i><b>${Math.round(p * 100)}%</b></div>`).join('')
+    : '<p class="empty">Like a few outfits and your aesthetics show up here.</p>'
+  const cutLean = sum.cuts.find(([k]) => (dna.tags['cut:' + k] || 0) > 0)
+  $('#live-fit').textContent = n < 3 ? '-' : FITS[sum.fit]
+  $('#live-cut').textContent = cutLean ? CUTS[cutLean[0]].name : '-'
+  $('#live-season').textContent = sum.seasons[0] && sum.seasons[0][1] > 0 ? SEASONS[sum.seasons[0][0]] : '-'
+  $('#live-colors').innerHTML = sum.colors.map((hex) => `<span style="--c:${hex}"></span>`).join('')
 }
 
-for (const [name, hex] of colors) {
-  const b = document.createElement('button')
-  b.type = 'button'
-  b.className = 'swatch'
-  b.dataset.hex = hex
-  b.style.setProperty('--c', hex)
-  b.innerHTML = `<span></span>${name}`
-  b.onclick = () => {
-    const i = profile.colors.indexOf(hex)
-    if (i >= 0) profile.colors.splice(i, 1)
-    else if (profile.colors.length < 6) profile.colors.push(hex)
-    else return shake($('#count'))
-    save()
-    paintSwatches()
-  }
-  $('#swatches').append(b)
+function startWardrobe() {
+  show('wardrobe', 'Your wardrobe')
+  $('#groups').innerHTML = Object.entries(PICKS).map(([g, def]) => `
+    <div class="group">
+      <h3>${def.name}</h3>
+      <div class="options" data-g="${g}">${Object.entries(def.items).map(([k, it]) => `
+        <button class="option" type="button" data-k="${k}">${animated(draw[g](k))}<span>${it.name}</span><i class="badge"></i></button>`).join('')}
+      </div>
+    </div>`).join('')
+  document.querySelectorAll('.options').forEach((row) => {
+    row.querySelectorAll('.option').forEach((b) => {
+      b.onclick = () => {
+        if (!pick(dna, row.dataset.g, b.dataset.k)) {
+          b.animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 260 })
+          return
+        }
+        save(false)
+        paintPicks(row)
+      }
+    })
+    paintPicks(row)
+  })
 }
 
-function paintSwatches() {
-  document.querySelectorAll('.swatch').forEach((b) => b.classList.toggle('on', profile.colors.includes(b.dataset.hex)))
-  paintNav()
+function paintPicks(row) {
+  const list = dna.picks[row.dataset.g]
+  row.querySelectorAll('.option').forEach((b) => {
+    const at = list.indexOf(b.dataset.k)
+    b.classList.toggle('on', at >= 0)
+    b.querySelector('.badge').textContent = at >= 0 ? at + 1 : ''
+  })
 }
 
-async function addPhotos(files) {
-  for (const file of [...files].filter((f) => f.type.startsWith('image/')).slice(0, 4)) {
-    const shot = document.createElement('div')
-    shot.className = 'shot loading'
-    shot.innerHTML = `<img src="${URL.createObjectURL(file)}" alt=""><div class="found"></div>`
-    $('#shots').append(shot)
-    try {
-      const found = await colorsFromImage(file)
-      shot.classList.remove('loading')
-      found.forEach((c, i) => {
-        const dot = document.createElement('span')
-        dot.style.background = c.hex
-        dot.style.animationDelay = `${i * 80}ms`
-        dot.title = c.name
-        shot.querySelector('.found').append(dot)
-        if (!profile.colors.includes(c.hex) && profile.colors.length < 6) profile.colors.push(c.hex)
-      })
-    } catch (err) {
-      shot.remove()
-    }
-  }
-  save()
-  paintSwatches()
+$('#to-budget').onclick = () => show('last', 'Almost done')
+
+const tierBrands = (t) => brands.filter((b) => b.tier === t).slice(0, 4).map((b) => b.name).join(', ')
+$('#tiers').innerHTML = [1, 2, 3, 4].map((t) => `<button type="button" data-t="${t}"><strong>${TIERS[t]}</strong><span>${TIER_NOTE[t]}</span><em>${tierBrands(t)}</em></button>`).join('')
+
+function paintLast() {
+  document.querySelectorAll('#tiers button').forEach((b) => b.classList.toggle('on', +b.dataset.t === budget))
 }
+document.querySelectorAll('#tiers button').forEach((b) => { b.onclick = () => { budget = +b.dataset.t; paintLast() } })
+$('#build').onclick = () => {
+  save(true)
+  show('results', 'Your style')
+  paintResults()
+}
+
+function paintResults() {
+  const sum = summary(dna)
+  const [topCut] = sum.cuts[0]
+  const season = sum.seasons[0]?.[0]
+  const art = [['pants', sum.picks.pants[0] || topCut]]
+  for (const g of ['tops', 'jackets', 'shoes']) if (sum.picks[g][0]) art.push([g, sum.picks[g][0]])
+  if (art.length === 1) art.push(['tops', sum.fit === 'oversized' ? 'hoodie' : 'tee'])
+
+  $('#dna').innerHTML = `
+    <div class="dna-art n${art.length}">
+      ${art.map(([g, k]) => `<div class="flat-box">${animated(draw[g](k))}<span>${PICKS[g].items[k].name}</span></div>`).join('')}
+    </div>
+    <div class="dna-text">
+      <p class="label">Your style</p>
+      <h1>${title(sum)}</h1>
+      <p class="dna-meta">${FITS[sum.fit]} fits${season ? ` · best in ${SEASONS[season].toLowerCase()}` : ''} · ${dresses === 'all' ? 'menswear and womenswear' : dresses === 'men' ? 'menswear' : 'womenswear'}</p>
+      <div class="bars">${sum.vibes.slice(0, 4).map(([k, p]) => `<div class="bar"><span>${VIBES[k]}</span><i style="--w:${Math.round(p * 100)}%"></i><b>${Math.round(p * 100)}%</b></div>`).join('')}</div>
+      <p class="label">Jeans, best to worst</p>
+      <ol class="cut-rank">${sum.cuts.map(([k]) => `<li>${CUTS[k].name}</li>`).join('')}</ol>
+      ${sum.colors.length ? `<div class="dots big">${sum.colors.map((h) => `<span style="--c:${h}"></span>`).join('')}</div>` : ''}
+    </div>`
+
+  paintBrands(sum)
+
+  const list = rankCreators(sum, dresses, creators).slice(0, 9)
+  $('#creators').innerHTML = list.length
+    ? list.map((c, i) => `<article class="creator" style="--d:${i * 60}ms">
+        <div class="avatar">${c.name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}</div>
+        <div><h3>${c.name}</h3><p>${c.about}</p>
+        <p class="tags">${c.vibes.map((v) => `<span class="${c.shared.includes(v) ? 'hit' : ''}">${VIBES[v]}</span>`).join('')}</p>
+        <div class="links">${Object.entries(c.links).map(([p, url]) => `<a href="${url}" target="_blank" rel="noopener">${{ x: 'X', youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' }[p]} ↗</a>`).join('')}</div></div>
+      </article>`).join('')
+    : '<p class="empty">No hand-picked creators for this exact mix yet. The live results below have plenty.</p>'
+
+  const qs = queries(sum, dresses)
+  $('#dig').innerHTML = qs.map((q) => `<div class="dig-row"><strong>${q}</strong>${Object.entries(searchLinks).map(([p, fn]) => `<a href="${fn(q)}" target="_blank" rel="noopener" class="p-${p}">${{ tiktok: 'TikTok', pinterest: 'Pinterest', youtube: 'YouTube', instagram: 'Instagram' }[p]} ↗</a>`).join('')}</div>`).join('')
+
+  const tips = [
+    [`${CUTS[topCut].name} jeans`, cutTips[topCut]],
+    [`${FITS[sum.fit]} fits`, fitTips[sum.fit]],
+    ...(season ? [[SEASONS[season], seasonTips[season]]] : []),
+    ...(sum.vibes[0] ? [[VIBES[sum.vibes[0][0]], vibeTips[sum.vibes[0][0]]]] : []),
+  ]
+  $('#tricks').innerHTML = tips.map(([h, list]) => `<div class="trick"><h3>${h}</h3><ol>${list.map((t) => `<li>${t}</li>`).join('')}</ol></div>`).join('')
+
+  paintYoutube(qs)
+  paintCloset()
+}
+
+const CATS = { tops: 'Top', pants: 'Pants', jackets: 'Jacket', shoes: 'Shoes' }
+const pending = []
 
 $('#file').onchange = (e) => {
   addPhotos(e.target.files)
@@ -160,142 +259,157 @@ drop.ondrop = (e) => {
   addPhotos(e.dataTransfer.files)
 }
 
-function paintNav() {
-  $('#flow').dataset.step = step
-  document.querySelectorAll('.step').forEach((s) => s.classList.toggle('active', +s.dataset.step === step))
-  document.querySelectorAll('.progress span').forEach((s, i) => s.classList.toggle('on', i < step))
-  const next = $('#next')
-  if (step === 1) {
-    $('#count').textContent = `${profile.styles.length} of 3 picked`
-    next.disabled = !profile.styles.length
-  } else if (step === 2) {
-    $('#count').textContent = `${profile.where.length} platform${profile.where.length === 1 ? '' : 's'}`
-    next.disabled = false
-  } else {
-    $('#count').textContent = profile.colors.length ? `${profile.colors.length} of 6 colors` : 'Colors are optional'
-    next.disabled = false
+async function addPhotos(files) {
+  for (const file of [...files].filter((f) => f.type.startsWith('image/')).slice(0, 12)) {
+    try {
+      const color = await readColor(file)
+      pending.push({ id: crypto.randomUUID(), blob: file, ...color, cat: null, type: null })
+    } catch {}
   }
-  next.firstChild.textContent = step === 3 ? 'Show my matches ' : 'Next '
+  paintPending()
 }
 
-function setStep(n) {
-  step = n
-  paintNav()
-  scrollTo({ top: 0 })
-}
-
-const goStep = (n) => swap(() => setStep(n))
-
-$('#start').onclick = () => swap(() => {
-  show('flow')
-  setStep(1)
-})
-$('#back').onclick = () => (step === 1 ? swap(() => show('hero')) : goStep(step - 1))
-$('#next').onclick = () => {
-  if (step < 3) return goStep(step + 1)
-  profile.done = true
-  save()
-  swap(() => {
-    show('results')
-    paintResults()
+// new photos wait here until you say what they are
+function paintPending() {
+  $('#pending').innerHTML = pending.map((it, i) => `
+    <div class="pend" data-i="${i}">
+      <img src="${URL.createObjectURL(it.blob)}" alt="">
+      <span class="swatch-dot" style="--c:${it.hex}"></span>
+      <div class="cats">${Object.entries(CATS).map(([c, n]) => `<button type="button" data-c="${c}" class="${it.cat === c ? 'on' : ''}">${n}</button>`).join('')}</div>
+      ${it.cat ? `<select data-type><option value="">Any ${CATS[it.cat].toLowerCase()}</option>${Object.entries(PICKS[it.cat].items).map(([k, v]) => `<option value="${k}" ${it.type === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select>` : '<p class="hint">What is it?</p>'}
+      <div class="pend-actions">
+        <button type="button" class="ghost" data-drop>Remove</button>
+        <button type="button" class="save" data-save ${it.cat ? '' : 'disabled'}>Add</button>
+      </div>
+    </div>`).join('')
+  document.querySelectorAll('.pend').forEach((el) => {
+    const it = pending[+el.dataset.i]
+    el.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { it.cat = b.dataset.c; it.type = null; paintPending() } })
+    el.querySelector('[data-type]')?.addEventListener('change', (e) => { it.type = e.target.value || null })
+    el.querySelector('[data-drop]').onclick = () => { pending.splice(+el.dataset.i, 1); paintPending() }
+    el.querySelector('[data-save]').onclick = async () => {
+      pending.splice(+el.dataset.i, 1)
+      await saveItem(it)
+      paintPending()
+      paintCloset()
+    }
   })
 }
-$('#restart').onclick = () => {
-  profile = fresh()
-  save()
-  filter = null
-  $('#shots').innerHTML = ''
-  paintLooks()
-  paintPills()
-  paintSwatches()
-  swap(() => show('hero'))
+
+async function paintCloset() {
+  let items = []
+  try {
+    items = await allItems()
+  } catch {
+    $('#items').innerHTML = '<p class="empty">This browser blocked storage, so the closet can only hold photos until you leave.</p>'
+    return
+  }
+  $('#items').innerHTML = items.length
+    ? items.map((it) => `<figure class="item"><img src="${URL.createObjectURL(it.blob)}" alt=""><figcaption><span class="swatch-dot" style="--c:${it.hex}"></span>${it.type ? PICKS[it.cat].items[it.type].name : CATS[it.cat]}</figcaption><button type="button" data-rm="${it.id}" aria-label="Remove">×</button></figure>`).join('')
+    : ''
+  document.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = async () => { await removeItem(b.dataset.rm); paintCloset() } })
+
+  const have = (c) => items.some((i) => i.cat === c)
+  if (!have('tops') || !have('pants')) {
+    const need = [!have('tops') && 'a top', !have('pants') && 'some pants'].filter(Boolean).join(' and ')
+    $('#outfits').innerHTML = items.length ? `<p class="empty">Add ${need} and outfits show up here.</p>` : ''
+    return
+  }
+  const sum = summary(dna)
+  const looks = buildOutfits(items, sum.picks, sum.colors)
+  const vibe = sum.vibes[0] ? VIBES[sum.vibes[0][0]].toLowerCase() : ''
+  $('#outfits').innerHTML = `<h3 class="outfits-title">Outfits from your closet</h3><div class="looks">${looks.map((o, i) => {
+    const words = o.pieces.map((p) => (p.type ? PICKS[p.cat].items[p.type].name : CATS[p.cat]).toLowerCase()).join(' ')
+    const q = `${words} ${vibe} outfit`
+    return `<article class="look" style="--d:${i * 70}ms">
+      <div class="look-grid n${o.pieces.length}">${o.pieces.map((p) => `<img src="${URL.createObjectURL(p.blob)}" alt="">`).join('')}</div>
+      <div class="look-foot"><span class="score">${Math.round(Math.min(1, o.score) * 100)}% match</span>
+        <a href="${searchLinks.pinterest(q)}" target="_blank" rel="noopener">Ideas on Pinterest ↗</a></div>
+    </article>`
+  }).join('')}</div>`
 }
 
-const nameOf = (hex) => colors.find((c) => c[1] === hex)?.[0] || hex
-const initials = (name) => name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
-
-function paintResults() {
-  const mine = profile.styles.map((s) => styles[s].name)
-  $('#you-title').textContent = mine.join(' + ')
-  $('#you-colors').innerHTML = profile.colors.map((hex) => `<span style="--c:${hex}" title="${nameOf(hex)}"></span>`).join('')
-
-  $('#filters').innerHTML = ''
-  for (const id of [null, ...profile.where]) {
-    const b = document.createElement('button')
-    b.type = 'button'
-    b.textContent = id ? platforms[id].name : 'All'
-    b.classList.toggle('on', filter === id)
+function paintBrands(sum) {
+  $('#budget-chips').innerHTML = [1, 2, 3, 4].map((t) => `<button type="button" data-t="${t}" class="${t === budget ? 'on' : ''}">${TIERS[t]}</button>`).join('')
+  document.querySelectorAll('#budget-chips button').forEach((b) => {
     b.onclick = () => {
-      filter = id
-      paintResults()
+      budget = +b.dataset.t
+      save(true)
+      paintBrands(summary(dna))
     }
-    $('#filters').append(b)
-  }
-
-  const list = rank(profile).filter((c) => {
-    const where = Object.keys(c.links)
-    return filter ? where.includes(filter) : where.some((p) => profile.where.includes(p))
   })
+  const list = rankBrands(sum, dresses, budget, brands).slice(0, 12)
+  $('#brands').innerHTML = list.map((b, i) => `<a class="brand" href="${b.url}" target="_blank" rel="noopener" style="--d:${i * 40}ms">
+      <span class="tier">${TIERS[b.tier]}</span>
+      <h3>${b.name}</h3>
+      <p>Known for ${b.known}.</p>
+      ${b.why.length ? `<p class="why">Matches your ${b.why.join(' and ')}</p>` : ''}
+    </a>`).join('')
+}
 
-  $('#cards').innerHTML = list.length ? '' : '<p class="empty">Nobody here yet. Try another platform, or pick one more style.</p>'
-  list.forEach((c, i) => {
-    const pct = Math.round(c.score * 100)
-    const strip = styles[c.styles[0]].palette.map((hex) => `<i style="background:${hex}"></i>`).join('')
-    const card = document.createElement('article')
-    card.className = 'card'
-    card.style.setProperty('--d', `${Math.min(i, 10) * 60}ms`)
-    card.innerHTML = `
-      <div class="strip">${strip}<b>${initials(c.name)}</b></div>
-      <div class="ring" style="--p:${pct}"><svg viewBox="0 0 40 40"><circle r="17" cx="20" cy="20"/><circle class="arc" r="17" cx="20" cy="20"/></svg><span>${pct}%</span></div>
-      <h3></h3>
-      <p class="tags">${c.styles.map((s) => `<span class="${c.shared.includes(s) ? 'hit' : ''}">${styles[s].name}</span>`).join('')}</p>
-      <p class="about"></p>
-      <div class="links">${Object.entries(c.links).map(([p, url]) => `<a href="${url}" target="_blank" rel="noopener">${platforms[p].name} ↗</a>`).join('')}</div>`
-    card.querySelector('h3').textContent = c.name
-    card.querySelector('.about').textContent = c.about
-    $('#cards').append(card)
-  })
-
-  $('#tricks').innerHTML = ''
-  for (const id of profile.styles.slice(0, 2)) {
-    const s = styles[id]
-    const el = document.createElement('div')
-    el.className = 'trick'
-    el.innerHTML = `<img src="${s.img}" alt=""><div><h3>${s.name}</h3><ol>${s.tips.map((t) => `<li>${t}</li>`).join('')}</ol></div>`
-    $('#tricks').append(el)
+async function paintYoutube(qs) {
+  const box = $('#live-yt')
+  if (!ytKey) {
+    box.innerHTML = `<form class="yt-key" id="yt-form">
+        <p>Add a free YouTube Data API key and Phashion pulls real channels for your exact style, ranked so smaller creators come first. The key stays in this browser.</p>
+        <input id="yt-input" placeholder="YouTube API key" autocomplete="off" spellcheck="false">
+        <button class="go" type="submit">Find creators</button>
+        <a href="https://developers.google.com/youtube/v3/getting-started" target="_blank" rel="noopener">How to get a key ↗</a>
+      </form>`
+    $('#yt-form').onsubmit = (e) => {
+      e.preventDefault()
+      ytKey = $('#yt-input').value.trim()
+      if (!ytKey) return
+      localStorage.setItem('phashion-yt', ytKey)
+      paintYoutube(qs)
+    }
+    return
   }
-  if (profile.colors.length >= 2) {
-    const [a, b, c] = profile.colors.map(nameOf)
-    const el = document.createElement('div')
-    el.className = 'trick colors'
-    el.innerHTML = `<div class="chips">${profile.colors.map((hex) => `<span style="--c:${hex}"></span>`).join('')}</div>
-      <div><h3>Your colors</h3><ol>
-        <li>Make ${a.toLowerCase()} the base and ${b.toLowerCase()} the second color in most outfits.</li>
-        ${c ? `<li>Save ${c.toLowerCase()} for one accent, like shoes, a bag or a hat.</li>` : ''}
-        <li>When you buy something new, hold it next to these. If it doesn't sit with at least two of them, skip it.</li>
-      </ol></div>`
-    $('#tricks').append(el)
-  }
-
-  $('#dig').innerHTML = ''
-  for (const id of profile.styles) {
-    for (const p of profile.where) {
-      const a = document.createElement('a')
-      a.href = platforms[p].search(styles[id])
-      a.target = '_blank'
-      a.rel = 'noopener'
-      a.style.setProperty('--dot', platforms[p].color)
-      a.innerHTML = `<i></i>${styles[id].name} on ${platforms[p].name} ↗`
-      $('#dig').append(a)
+  box.innerHTML = '<div class="yt-grid">' + '<div class="yt skeleton"></div>'.repeat(6) + '</div>'
+  try {
+    const channels = (await findChannels(qs, ytKey)).slice(0, 12)
+    box.innerHTML = `<div class="yt-grid">${channels.map((c, i) => `<a class="yt" href="https://www.youtube.com/${esc(c.handle || 'channel/' + c.id)}" target="_blank" rel="noopener" style="--d:${i * 50}ms">
+        <div class="yt-head">${c.avatar ? `<img src="${esc(c.avatar)}" alt="">` : ''}<div><h3>${esc(c.name)}</h3><p>${compact(c.subs || 0)} subscribers</p></div></div>
+        <div class="yt-vids">${c.videos.map((v) => `<img src="${esc(v.thumb || '')}" alt="" loading="lazy">`).join('')}</div>
+      </a>`).join('')}</div>
+      <button class="forget" id="forget" type="button">Remove my API key</button>`
+    $('#forget').onclick = () => {
+      localStorage.removeItem('phashion-yt')
+      ytKey = ''
+      paintYoutube(qs)
+    }
+  } catch (err) {
+    box.innerHTML = `<p class="empty">YouTube didn't answer: ${esc(err.message)}</p><button class="forget" id="forget" type="button">Try a different key</button>`
+    $('#forget').onclick = () => {
+      localStorage.removeItem('phashion-yt')
+      ytKey = ''
+      paintYoutube(qs)
     }
   }
 }
 
-paintLooks()
-paintPills()
-paintSwatches()
-if (profile.done && profile.styles.length) {
-  show('results')
+document.querySelectorAll('#starts button').forEach((b) => {
+  b.onclick = () => {
+    dresses = b.dataset.v
+    dna = fresh()
+    deck.innerHTML = ''
+    show('lab', `1 / ${swipeCount()}`)
+    paintLive()
+    dealCard()
+  }
+})
+
+$('#restart').onclick = () => {
+  localStorage.removeItem('phashion3')
+  dna = fresh()
+  deck.innerHTML = ''
+  card = null
+  show('hero')
+}
+
+paintLast()
+if (saved?.done) {
+  show('results', 'Your style')
   paintResults()
 }
-window.phashion = { profile, rank }
+window.phashion = { get dna() { return dna }, summary }

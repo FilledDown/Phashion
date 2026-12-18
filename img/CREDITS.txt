@@ -15,3 +15,23 @@ extra3.jpg  Redd Angelo  https://cdn.stocksnap.io/img-thumbs/960w/FHQXYGYJJJ.jpg
 extra4.jpg  Burst  https://cdn.stocksnap.io/img-thumbs/960w/DAUEKHUMZZ.jpg  cc0
 extra5.jpg  Jonas Svidras  https://cdn.stocksnap.io/img-thumbs/960w/3I4TABQT6Q.jpg  cc0
 extra6.jpg  Olu Eletu  https://cdn.stocksnap.io/img-thumbs/960w/1ZSNQTSXVM.jpg  cc0
+
+From Wikimedia Commons, under the licenses listed:
+
+c18.jpg  <a href="//commons.wikimedia.org/w/index.php?title=User:Pop_Theo&amp;action=edit&amp;redlink=1" class="new" title="User:  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Pop_Theo_in_black_outfit_during_a_studio_photoshoot_(2025).jpg
+c20.jpg  Hoodype  CC BY-SA 2.0  https://commons.wikimedia.org/wiki/File:Yellow_hoodie_in_streetwear_outfit_(52774092506).jpg
+c21.jpg  Tobias ToMar Maier  CC BY-SA 3.0  https://commons.wikimedia.org/wiki/File:Balaclava_as_suggested_fashion_piece_for_winter_2018_-_modelled_by_ModelTanja.jpg
+c23.jpg  Chris Olszewski  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Brisbane,_winter_female_street_fashion_in_2019;_t-shirt,_shorts_and_boots.jpg
+c28.jpg  El  CC BY 2.0  https://commons.wikimedia.org/wiki/File:54.MFL33.March.WDC.23jan06_(97720986).jpg
+c29.jpg  El  CC BY 2.0  https://commons.wikimedia.org/wiki/File:54.MFL33.March.WDC.23jan06_(97720986)_(cropped;_baggy_jeans).jpg
+c30.jpg  Schreckgespenst  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Baggy_jeans_guy_1.jpg
+c34.jpg  <a href="//commons.wikimedia.org/w/index.php?title=User:Autor_ETTE&amp;action=edit&amp;redlink=1" class="new" title="Use  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Coooler_Tag_mit_Fans.jpg
+c35.jpg  Me (Notwist)  CC BY-SA 2.0 de  https://commons.wikimedia.org/wiki/File:Darra_j_berlin_retouched.jpg
+c40.jpg  Kauey  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Oversized_t-shirt_with_slightly_baggy_pants.jpg
+c47.jpg  ZoAmichi Kai  CC BY 2.0  https://commons.wikimedia.org/wiki/File:%E8%85%B0%E3%83%91%E3%83%B3_2010_(4632049450).jpg
+c50.jpg  TellusFashion  CC BY 2.0  https://commons.wikimedia.org/wiki/File:Street_Style_at_London_Fashion_Week_04.jpg
+c55.jpg  Marie Claire Korea  CC BY 3.0  https://commons.wikimedia.org/wiki/File:Figure_skater_Lee_Hae-in_for_Marie_Claire_Korea_(2023)_01.png
+c62.jpg  Guilherme More  CC0  https://commons.wikimedia.org/wiki/File:Skate_(89897845).jpeg
+c63.jpg  Almonroth  CC BY-SA 3.0  https://commons.wikimedia.org/wiki/File:Skateboarding_kickflip.jpg
+c67.jpg  Krzysztof Popławski  CC BY 4.0  https://commons.wikimedia.org/wiki/File:Zawody_w_skateboardingu_Street_of_Mediateka,_Zag%C5%82%C4%99biowska_Mediateka,_ulica_Ko%C5%9Bcielna,_Sosnowiec,_22_czerwca_2024_04.jpg
+c68.jpg  Krzysztof Popławski  CC BY 4.0  https://commons.wikimedia.org/wiki/File:Zawody_w_skateboardingu_Street_of_Mediateka,_Zag%C5%82%C4%99biowska_Mediateka,_ulica_Ko%C5%9Bcielna,_Sosnowiec,_22_czerwca_2024_10.jpg
