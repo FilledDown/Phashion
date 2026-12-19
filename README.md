@@ -12,7 +12,7 @@ python -m http.server 8000
 
 then open http://localhost:8000. It has to be served (ES modules and `fetch` for the data files don't work from `file://`).
 
-Tests (Node 18+):
+Tests (Node 22+):
 
 ```
 npm test
@@ -29,7 +29,7 @@ npm test
 ## Adding data
 
 - Outfits: add a photo to `img/` and a row to `data/outfits.json` with its tags.
-- Creators and brands: add rows to their JSON files.
+- Creators and brands: add rows to their JSON files. `logo` and `avatar` are optional paths under `img/brands` and `img/creators`; without one the card shows initials. Brand cards borrow the outfit photo from `data/outfits.json` that shares the most aesthetics with the brand.
 
 The tests check that every row uses known tags.
 

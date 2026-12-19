@@ -11,6 +11,10 @@ const ease = 'cubic-bezier(.2,.8,.2,1)'
 const SWIPES = 16
 const draw = { pants: jeans, tops: topFlat, jackets: jacketFlat, shoes: shoeFlat }
 const animated = (svg) => svg.replace(/class="line"/g, 'class="line" pathLength="1"')
+const initials = (name) => name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')
+const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+const mark = (b) => (b.logo ? `<img src="${b.logo}" alt="" loading="lazy">` : `<span class="mono">${initials(b.name)}</span>`)
+const face = (c) => (c.avatar ? `<img class="avatar" src="${c.avatar}" alt="" loading="lazy">` : `<div class="avatar">${initials(c.name)}</div>`)
 
 const [outfits, brands, creators] = await Promise.all(
   ['data/outfits.json', 'data/brands.json', 'data/creators.json'].map((u) => fetch(u).then((r) => r.json())),
@@ -49,6 +53,21 @@ for (let c = 0; c < 3; c++) {
   }
   $('#reel').append(col)
 }
+
+$('#art-swipe').innerHTML = [4, 10, 22].map((i) => `<img src="${outfits[i % outfits.length].img}" alt="">`).join('')
+$('#art-pick').innerHTML = [jeans('baggy'), topFlat('button'), jacketFlat('chore'), shoeFlat('chunky')].map((svg) => `<div class="flat">${animated(svg)}</div>`).join('')
+const known = brands.filter((b) => b.logo)
+$('#art-match').innerHTML = `<div class="mini-logos">${known.filter((_, i) => i % 5 === 1).slice(0, 6).map((b) => `<span>${mark(b)}</span>`).join('')}</div>
+  <div class="mini-faces">${creators.filter((c) => c.avatar).slice(0, 4).map(face).join('')}</div>`
+const half = Math.ceil(brands.length / 2)
+$('#logo-rows').innerHTML = [brands.slice(0, half), brands.slice(half)].map((row, r) => {
+  const tiles = row.map((b) => `<span class="logo-tile">${mark(b)}${esc(b.name)}<i>${TIERS[b.tier]}</i></span>`).join('')
+  return `<div class="marquee-row${r ? ' rev' : ''}">${tiles}${tiles}</div>`
+}).join('')
+$('#faces').innerHTML = creators.map((c) => {
+  const url = Object.values(c.links)[0]
+  return `<a class="face" href="${url}" target="_blank" rel="noopener">${face(c)}<span>${esc(c.name)}</span></a>`
+}).join('')
 
 const deck = $('#deck')
 let card = null
@@ -221,7 +240,7 @@ function paintResults() {
   const list = rankCreators(sum, dresses, creators).slice(0, 9)
   $('#creators').innerHTML = list.length
     ? list.map((c, i) => `<article class="creator" style="--d:${i * 60}ms">
-        <div class="avatar">${c.name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}</div>
+        ${face(c)}
         <div><h3>${c.name}</h3><p>${c.about}</p>
         <p class="tags">${c.vibes.map((v) => `<span class="${c.shared.includes(v) ? 'hit' : ''}">${VIBES[v]}</span>`).join('')}</p>
         <div class="links">${Object.entries(c.links).map(([p, url]) => `<a href="${url}" target="_blank" rel="noopener">${{ x: 'X', youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' }[p]} ↗</a>`).join('')}</div></div>
@@ -339,12 +358,31 @@ function paintBrands(sum) {
     }
   })
   const list = rankBrands(sum, dresses, budget, brands).slice(0, 12)
+  const pics = brandPhotos(list)
   $('#brands').innerHTML = list.map((b, i) => `<a class="brand" href="${b.url}" target="_blank" rel="noopener" style="--d:${i * 40}ms">
+      <div class="brand-pic"><img src="${pics[i]}" alt="" loading="lazy"></div>
       <span class="tier">${TIERS[b.tier]}</span>
-      <h3>${b.name}</h3>
-      <p>Known for ${b.known}.</p>
-      ${b.why.length ? `<p class="why">Matches your ${b.why.join(' and ')}</p>` : ''}
+      <div class="brand-body">
+        <span class="mark">${mark(b)}</span>
+        <h3>${b.name}</h3>
+        <p>Known for ${b.known}.</p>
+        ${b.why.length ? `<p class="why">Matches your ${b.why.join(' and ')}</p>` : ''}
+      </div>
     </a>`).join('')
+}
+
+// brands don't get their own photos, so each card borrows the outfit from our set that looks most like it,
+// and two cards on the page never share one
+function brandPhotos(list) {
+  const used = new Set()
+  return list.map((b) => {
+    const who = b.dresses || dresses
+    const pool = outfits.filter((o) => who === 'all' || o.dresses === who || o.dresses === 'all')
+    const score = (o) => o.vibes.filter((v) => b.vibes.includes(v)).length - (used.has(o.img) ? 9 : 0) + (hash(b.name + o.id) % 97) / 1000
+    const best = (pool.length ? pool : outfits).reduce((a, o) => (score(o) > score(a) ? o : a))
+    used.add(best.img)
+    return best.img
+  })
 }
 
 async function paintYoutube(qs) {
@@ -388,7 +426,7 @@ async function paintYoutube(qs) {
   }
 }
 
-document.querySelectorAll('#starts button').forEach((b) => {
+document.querySelectorAll('.starts button').forEach((b) => {
   b.onclick = () => {
     dresses = b.dataset.v
     dna = fresh()

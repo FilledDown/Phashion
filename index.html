@@ -23,7 +23,8 @@
 </header>
 
 <main>
-  <section class="screen hero" id="hero">
+  <section class="screen" id="hero">
+   <div class="hero">
     <div class="hero-copy">
       <h1>
         <span><span>Find your</span></span>
@@ -31,7 +32,7 @@
       </h1>
       <p>Swipe through outfits, pick between cuts, and Phashion works out your style: the fit, the jeans, the brands in your budget and the creators worth following.</p>
       <p class="label">Start swiping</p>
-      <div class="starts" id="starts">
+      <div class="starts">
         <button class="go big" type="button" data-v="men">Menswear <span class="arrow">→</span></button>
         <button class="go big alt" type="button" data-v="women">Womenswear <span class="arrow">→</span></button>
         <button class="go big alt" type="button" data-v="all">Both <span class="arrow">→</span></button>
@@ -39,10 +40,60 @@
       <ul class="facts">
         <li><b>32</b> outfits</li>
         <li><b>51</b> brands</li>
+        <li><b>22</b> creators</li>
         <li><b>12</b> aesthetics</li>
       </ul>
     </div>
     <div class="reel" id="reel" aria-hidden="true"></div>
+   </div>
+
+    <div class="how">
+      <h2>How it works</h2>
+      <p class="sub">No quiz. You react to real outfits and Phashion reads the pattern.</p>
+      <div class="steps">
+        <article class="step">
+          <div class="step-art fan" id="art-swipe"></div>
+          <b class="n">01</b>
+          <h3>Swipe outfits</h3>
+          <p>Sixteen photos. Each card is picked from what you liked so far, so the deck gets sharper as you go.</p>
+        </article>
+        <article class="step">
+          <div class="step-art flats" id="art-pick"></div>
+          <b class="n">02</b>
+          <h3>Pick your pieces</h3>
+          <p>One screen of drawn pieces: jeans cuts, tops, jackets and shoes. Tap the ones you'd actually wear.</p>
+        </article>
+        <article class="step">
+          <div class="step-art match" id="art-match"></div>
+          <b class="n">03</b>
+          <h3>Get matched</h3>
+          <p>Brands in your budget, creators who dress like you, and outfits built from photos of your own closet.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div class="strip-head">
+        <h2>51 brands, cheap to grail</h2>
+        <p class="sub">From Uniqlo basics to Rick Owens. Pick a budget and the list follows it.</p>
+      </div>
+      <div class="marquee" id="logo-rows" aria-hidden="true"></div>
+    </div>
+
+    <div class="how people">
+      <h2>Creators worth following</h2>
+      <p class="sub">Picked by hand, then matched to your style. Add a YouTube key and it finds more live.</p>
+      <div class="faces" id="faces"></div>
+    </div>
+
+    <div class="cta">
+      <h2>Takes about two minutes.</h2>
+      <div class="starts">
+        <button class="go big light" type="button" data-v="men">Menswear <span class="arrow">→</span></button>
+        <button class="go big ghost-light" type="button" data-v="women">Womenswear <span class="arrow">→</span></button>
+        <button class="go big ghost-light" type="button" data-v="all">Both <span class="arrow">→</span></button>
+      </div>
+    </div>
   </section>
 
   <section class="screen lab" id="lab" hidden>
@@ -135,8 +186,11 @@
 </main>
 
 <footer class="foot">
-  <span>Phashion links to public creator profiles and brand sites and isn't affiliated with any of them.</span>
-  <span>Outfit photos from StockSnap and Wikimedia Commons, credited in img/CREDITS.txt.</span>
+  <div>
+    <a class="logo" href="./">Phashion</a>
+    <p>Built by Rayan Soufiani. <a href="https://github.com/FilledDown/Phashion" target="_blank" rel="noopener">Source on GitHub</a></p>
+  </div>
+  <p>Not affiliated with any brand or creator shown. Logos belong to their owners. Outfit photos from StockSnap and Wikimedia Commons, credited in img/CREDITS.txt.</p>
 </footer>
 </body>
 </html>
