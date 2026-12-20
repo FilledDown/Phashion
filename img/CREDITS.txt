@@ -1,20 +1,4 @@
-Photos from StockSnap.io, all CC0.
 
-minimal.jpg  Samuel Zeller  https://cdn.stocksnap.io/img-thumbs/960w/0B5PY5QBXE.jpg  cc0
-street.jpg  Godisable Jacob  https://cdn.stocksnap.io/img-thumbs/960w/6LOB8T7ORO.jpg  cc0
-vintage.jpg  Jakob Owens  https://cdn.stocksnap.io/img-thumbs/960w/L6G34HYC8X.jpg  cc0
-tailored.jpg  Michal Kulesza  https://cdn.stocksnap.io/img-thumbs/960w/OERP9XI9YB.jpg  cc0
-workwear.jpg  Brooke Cagle  https://cdn.stocksnap.io/img-thumbs/960w/A26MYFX600.jpg  cc0
-romantic.jpg  Candace McDaniel  https://cdn.stocksnap.io/img-thumbs/960w/HSAGPAGX9W.jpg  cc0
-color.jpg  Candace McDaniel  https://cdn.stocksnap.io/img-thumbs/960w/DWSCQHDGOV.jpg  cc0
-quiet.jpg  Olu Eletu  https://cdn.stocksnap.io/img-thumbs/960w/OIO01RKMXU.jpg  cc0
-casual.jpg  Mohammad Faruque  https://cdn.stocksnap.io/img-thumbs/960w/CXIK3C9TLV.jpg  cc0
-extra1.jpg  João Silas  https://cdn.stocksnap.io/img-thumbs/960w/V6Y5SKKEEE.jpg  cc0
-extra2.jpg  Candace McDaniel  https://cdn.stocksnap.io/img-thumbs/960w/C8F5NSG6Q7.jpg  cc0
-extra3.jpg  Redd Angelo  https://cdn.stocksnap.io/img-thumbs/960w/FHQXYGYJJJ.jpg  cc0
-extra4.jpg  Burst  https://cdn.stocksnap.io/img-thumbs/960w/DAUEKHUMZZ.jpg  cc0
-extra5.jpg  Jonas Svidras  https://cdn.stocksnap.io/img-thumbs/960w/3I4TABQT6Q.jpg  cc0
-extra6.jpg  Olu Eletu  https://cdn.stocksnap.io/img-thumbs/960w/1ZSNQTSXVM.jpg  cc0
 
 From Wikimedia Commons, under the licenses listed:
 
@@ -35,3 +19,20 @@ c62.jpg  Guilherme More  CC0  https://commons.wikimedia.org/wiki/File:Skate_(898
 c63.jpg  Almonroth  CC BY-SA 3.0  https://commons.wikimedia.org/wiki/File:Skateboarding_kickflip.jpg
 c67.jpg  Krzysztof Popławski  CC BY 4.0  https://commons.wikimedia.org/wiki/File:Zawody_w_skateboardingu_Street_of_Mediateka,_Zag%C5%82%C4%99biowska_Mediateka,_ulica_Ko%C5%9Bcielna,_Sosnowiec,_22_czerwca_2024_04.jpg
 c68.jpg  Krzysztof Popławski  CC BY 4.0  https://commons.wikimedia.org/wiki/File:Zawody_w_skateboardingu_Street_of_Mediateka,_Zag%C5%82%C4%99biowska_Mediateka,_ulica_Ko%C5%9Bcielna,_Sosnowiec,_22_czerwca_2024_10.jpg
+
+Street photos from Wikimedia Commons:
+minimal.jpg  Dalicam photography  https://commons.wikimedia.org/wiki/File%3ADalicam%20photo%20archive%202.jpg  CC BY-SA 4.0
+street.jpg  Adam Jones from Kelowna, BC, Canada  https://commons.wikimedia.org/wiki/File%3AYoung%20Women%20on%20Shopping%20Street%20-%20Sapporo%20-%20Hokkaido%20-%20Japan%20%2847977657236%29.jpg  CC BY-SA 2.0
+vintage.jpg  Todd Dwyer  https://commons.wikimedia.org/wiki/File%3ABludgeoning%20Irony%20-%20Hipster%20Girls%20-%20SXSW%202009.jpg  CC BY-SA 2.0
+tailored.jpg  Dalicam photography  https://commons.wikimedia.org/wiki/File%3ADalicam%20photo%20archive%207.jpg  CC BY-SA 4.0
+workwear.jpg  Dalicam photography  https://commons.wikimedia.org/wiki/File%3ADalicam%20photo%20archive%204.jpg  CC BY-SA 4.0
+romantic.jpg  Giorgio Montersino from Milan, Italy  https://commons.wikimedia.org/wiki/File%3AChiara%20Ferragni%20-%20Giorgio%20Armani%20Show%20-%20Milan%20Fashion%20Week%20-%2023%20Sept.%202013.jpg  CC BY-SA 2.0
+color.jpg  Dalicam photography  https://commons.wikimedia.org/wiki/File%3ADalicam%20photo%20archive%203.jpg  CC BY-SA 4.0
+quiet.jpg  Dalicam photography  https://commons.wikimedia.org/wiki/File%3ADalicam%20photo%20archive%205.jpg  CC BY-SA 4.0
+casual.jpg  Dalicam photography  https://commons.wikimedia.org/wiki/File%3ADalicam%20photo%20archive%208.jpg  CC BY-SA 4.0
+extra1.jpg  Philafrenzy  https://commons.wikimedia.org/wiki/File%3ALondon%20Fashion%20Week%20Men%27s%20Strand%20January%202017%2005.jpg  CC BY-SA 4.0
+extra2.jpg  Peachyeung316  https://commons.wikimedia.org/wiki/File%3ABeautful%20women%20and%20handsome%20man.jpg  CC BY-SA 4.0
+extra3.jpg  Bwave Official  https://commons.wikimedia.org/wiki/File%3ABWave%20Official.%20Established%20since%202016.jpg  CC BY-SA 4.0
+extra4.jpg  ZoAmichi Kai  https://commons.wikimedia.org/wiki/File%3A%E8%85%B0%E3%83%91%E3%83%B3%202010%20%284632049450%29.jpg  CC BY 2.0
+extra5.jpg  Joe Mabel on Flickr as Joe Mabel from Seattle, US  https://commons.wikimedia.org/wiki/File%3AHarajuku%20-%20pedestrians%20on%20Omotesando%2005%20%2815119981404%29.jpg  CC BY-SA 3.0
+extra6.jpg  Up696233  https://commons.wikimedia.org/wiki/File%3AKid%20Bracer%20Adidas.jpg  CC BY-SA 4.0

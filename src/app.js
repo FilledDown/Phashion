@@ -11,7 +11,7 @@ const ease = 'cubic-bezier(.2,.8,.2,1)'
 const SWIPES = 16
 const draw = { pants: jeans, tops: topFlat, jackets: jacketFlat, shoes: shoeFlat }
 const animated = (svg) => svg.replace(/class="line"/g, 'class="line" pathLength="1"')
-const initials = (name) => name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')
+const initials = (name) => name.split(/\s+/).map((w) => w.match(/\p{L}/u)?.[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
 const mark = (b) => (b.logo ? `<img src="${b.logo}" alt="" loading="lazy">` : `<span class="mono">${initials(b.name)}</span>`)
 const face = (c) => (c.avatar ? `<img class="avatar" src="${c.avatar}" alt="" loading="lazy">` : `<div class="avatar">${initials(c.name)}</div>`)
@@ -54,20 +54,53 @@ for (let c = 0; c < 3; c++) {
   $('#reel').append(col)
 }
 
-$('#art-swipe').innerHTML = [4, 10, 22].map((i) => `<img src="${outfits[i % outfits.length].img}" alt="">`).join('')
-$('#art-pick').innerHTML = [jeans('baggy'), topFlat('button'), jacketFlat('chore'), shoeFlat('chunky')].map((svg) => `<div class="flat">${animated(svg)}</div>`).join('')
-const known = brands.filter((b) => b.logo)
-$('#art-match').innerHTML = `<div class="mini-logos">${known.filter((_, i) => i % 5 === 1).slice(0, 6).map((b) => `<span>${mark(b)}</span>`).join('')}</div>
-  <div class="mini-faces">${creators.filter((c) => c.avatar).slice(0, 4).map(face).join('')}</div>`
 const half = Math.ceil(brands.length / 2)
 $('#logo-rows').innerHTML = [brands.slice(0, half), brands.slice(half)].map((row, r) => {
   const tiles = row.map((b) => `<span class="logo-tile">${mark(b)}${esc(b.name)}<i>${TIERS[b.tier]}</i></span>`).join('')
   return `<div class="marquee-row${r ? ' rev' : ''}">${tiles}${tiles}</div>`
 }).join('')
-$('#faces').innerHTML = creators.map((c) => {
-  const url = Object.values(c.links)[0]
-  return `<a class="face" href="${url}" target="_blank" rel="noopener">${face(c)}<span>${esc(c.name)}</span></a>`
-}).join('')
+
+// the directory: real people pulled from Wikidata, so every field here is outside text and gets escaped
+const ROLES = ['All', 'Influencer', 'Blogger', 'Stylist', 'Editor', 'Journalist', 'Designer']
+const PAGE = 48
+let people = [], role = 'All', shown = PAGE
+const profile = (p) => [
+  p.instagram && ['Instagram', `https://www.instagram.com/${encodeURIComponent(p.instagram)}/`],
+  p.tiktok && ['TikTok', `https://www.tiktok.com/@${encodeURIComponent(p.tiktok)}`],
+  p.youtube && ['YouTube', `https://www.youtube.com/channel/${encodeURIComponent(p.youtube)}`],
+].filter(Boolean)
+const personCard = (p) => `<article class="person">
+    ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : `<div class="avatar">${esc(initials(p.name))}</div>`}
+    <div><h3>${esc(p.name)}</h3><p>${esc(p.about || p.role)}</p>
+    <div class="links">${profile(p).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>
+  </article>`
+function paintPeople() {
+  const q = $('#dir-q').value.trim().toLowerCase()
+  const hits = people.filter((p) => (role === 'All' || p.role === role) && (!q || `${p.name} ${p.about || ''} ${p.role}`.toLowerCase().includes(q)))
+  $('#dir-grid').innerHTML = hits.length ? hits.slice(0, shown).map(personCard).join('') : '<p class="empty">Nobody matches that. Try a country or a role.</p>'
+  $('#dir-more').hidden = hits.length <= shown
+}
+$('#dir-roles').innerHTML = ROLES.map((r) => `<button type="button" data-r="${r}" class="${r === role ? 'on' : ''}">${r === 'All' ? r : r + 's'}</button>`).join('')
+$('#dir-roles').onclick = (e) => {
+  const b = e.target.closest('button')
+  if (!b) return
+  role = b.dataset.r
+  shown = PAGE
+  $('#dir-roles').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b))
+  paintPeople()
+}
+$('#dir-q').oninput = () => { shown = PAGE; paintPeople() }
+$('#dir-more').onclick = () => { shown += PAGE; paintPeople() }
+$('.nav').onclick = (e) => {
+  e.preventDefault()
+  const go = () => $('#people').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })
+  if ($('#hero').hidden) { show('hero'); setTimeout(go, 450) } else go()
+}
+fetch('data/directory.json').then((r) => r.json()).then((d) => {
+  people = d
+  $('#dir-count').textContent = d.length.toLocaleString()
+  paintPeople()
+}).catch(() => { $('#dir-grid').innerHTML = '<p class="empty">The creator list didn\'t load. Refresh to try again.</p>' })
 
 const deck = $('#deck')
 let card = null
