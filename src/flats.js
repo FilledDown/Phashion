@@ -100,6 +100,16 @@ export const TOP_KINDS = {
   polo: { name: 'Polo', sleeve: 'short', collar: 'polo', buttons: 2, placket: 34 },
   hoodie: { name: 'Hoodie', sleeve: 'long', cuff: true, rib: true, hood: true, pouch: true, roomy: true },
   sweater: { name: 'Sweater', sleeve: 'long', cuff: true, rib: true, roomy: true },
+  babytee: { name: 'Baby tee', sleeve: 'short', crop: true, slim: true },
+  cami: { name: 'Cami', sleeve: 'none', slim: true },
+  blouse: { name: 'Blouse', sleeve: 'long', cuff: true, collar: 'shirt', buttons: 5, slim: true },
+  corset: { name: 'Corset top', sleeve: 'none', slim: true, crop: true, lace: true },
+}
+
+export const SKIRTS = {
+  mini: { name: 'Mini skirt', len: 70, flare: 14 },
+  midi: { name: 'Midi skirt', len: 128, flare: 22 },
+  maxi: { name: 'Maxi skirt', len: 184, flare: 30 },
 }
 
 export const JACKETS = {
@@ -118,21 +128,26 @@ export const SHOES = {
   boots: { name: 'Boots' },
   loafers: { name: 'Loafers' },
   trail: { name: 'Trail runners' },
+  ballet: { name: 'Ballet flats' },
+  heels: { name: 'Heels' },
 }
 
 // one body for tops and jackets: a front view with either short or long sleeves
 function body(o) {
   const cx = 100, top = 36
-  const half = o.roomy ? 52 : 44
-  const len = o.long ? 196 : o.roomy ? 150 : 144
+  const sleeveless = o.sleeve === 'none'
+  const half = o.roomy ? 52 : o.slim ? 38 : 44
+  const len = o.long ? 196 : o.crop ? 100 : o.roomy ? 150 : 144
   const bottom = top + len
-  const sh = half + 6
-  const armpit = top + 46
-  const neck = o.high ? 26 : 20
+  const neck = o.high ? 26 : sleeveless ? 26 : 20
+  const sh = sleeveless ? neck + 7 : half + 6
+  const armpit = top + (sleeveless ? 34 : 46)
   const p = (dx, y) => `${f(cx + dx)},${f(y)}`
   const q = (dx, y) => `${f(cx - dx)},${f(y)}`
-  const long = o.sleeve !== 'short'
-  const sleeve = long
+  const long = !sleeveless && o.sleeve !== 'short'
+  const sleeve = sleeveless
+    ? { out: [sh, top + 8], in: [half, armpit] }
+    : long
     ? { out: [half + 30, top + 140], in: [half + 12, top + 142] }
     : { out: [half + 34, top + 54], in: [half + 22, top + 66] }
   const outline = [
@@ -155,7 +170,8 @@ function body(o) {
   const detail = (path) => d.push(`<path class="detail" d="${path}" />`)
   const dot = (x, y) => d.push(`<circle class="detail" cx="${f(x)}" cy="${f(y)}" r="2" />`)
 
-  detail(`M${p(sh, top + 8)} L${p(half, armpit)} M${q(sh, top + 8)} L${q(half, armpit)}`)
+  if (!sleeveless) detail(`M${p(sh, top + 8)} L${p(half, armpit)} M${q(sh, top + 8)} L${q(half, armpit)}`)
+  if (o.lace) for (let y = top + 24; y < bottom - 8; y += 12) detail(`M${q(6, y)} L${p(6, y + 8)} M${p(6, y)} L${q(6, y + 8)}`)
   if (long && (o.cuff || o.rib)) {
     detail(`M${p(sleeve.out[0] - 1, sleeve.out[1] - 10)} L${p(sleeve.in[0] + 1, sleeve.in[1] - 10)}`)
     detail(`M${q(sleeve.out[0] - 1, sleeve.out[1] - 10)} L${q(sleeve.in[0] + 1, sleeve.in[1] - 10)}`)
@@ -202,6 +218,16 @@ function body(o) {
 }
 
 export const topFlat = (k) => body(TOP_KINDS[k])
+
+export function skirtFlat(k) {
+  const { len, flare } = SKIRTS[k]
+  const l = 60, r = 140, waist = 34, hem = waist + len
+  return `<svg viewBox="0 0 200 ${hem + 20}" class="flat" aria-hidden="true">
+    <path class="line" d="M${l},20 L${r},20 L${r},${waist} L${l},${waist} Z" />
+    <path class="line" d="M${l},${waist} L${r},${waist} L${r + flare},${hem} L${l - flare},${hem} Z" />
+    <path class="detail" d="M${l - flare + 4},${hem - 8} L${r + flare - 4},${hem - 8} M100,${waist} L100,${waist + Math.min(40, len / 2)}" />
+  </svg>`
+}
 export const jacketFlat = (k) => body({ sleeve: 'long', cuff: true, ...JACKETS[k] })
 
 // side view, toe pointing right
@@ -213,6 +239,8 @@ export function shoeFlat(k) {
     boots: 'M40,98 L188,98 C196,98 200,104 198,110 L196,116 L44,116 C38,116 36,104 40,98 Z',
     loafers: 'M30,98 L184,96 C194,96 198,100 194,104 L60,106 L60,110 L34,110 C28,110 26,100 30,98 Z',
     trail: 'M20,94 C40,88 80,90 120,92 C160,90 190,86 202,94 C206,100 200,110 190,110 L28,110 C16,110 14,100 20,94 Z',
+    ballet: 'M30,104 C60,106 150,106 190,102 C198,100 198,108 190,110 L34,110 C26,110 26,104 30,104 Z',
+    heels: 'M150,104 L200,100 C204,100 204,106 200,108 L152,110 Z M40,72 L52,72 L50,112 L42,112 Z',
   }[k]
   const upper = {
     chunky: 'M24,80 C24,50 44,40 70,42 L96,44 C110,46 124,56 140,62 C170,66 196,70 198,80 Z',
@@ -221,6 +249,8 @@ export function shoeFlat(k) {
     boots: 'M44,98 L44,26 C44,20 50,18 56,18 L96,18 C102,18 104,22 104,28 L104,62 C124,66 168,72 190,84 C196,88 196,96 190,98 Z',
     loafers: 'M32,98 C32,80 46,74 70,74 L120,76 C150,78 176,84 186,92 L186,96 Z',
     trail: 'M24,94 C24,64 42,52 68,52 L98,54 C116,58 130,70 154,76 C184,80 202,86 200,94 Z',
+    ballet: 'M32,104 C34,88 52,84 80,84 L150,86 C176,88 192,96 190,102 Z',
+    heels: 'M40,72 C44,58 60,54 76,58 C110,68 150,90 200,100 L150,104 C120,96 90,86 60,76 Z',
   }[k]
   const extra = {
     chunky: 'M60,46 L100,78 M110,56 C120,64 128,72 130,80 M40,72 C70,66 120,70 168,76',
@@ -229,6 +259,8 @@ export function shoeFlat(k) {
     boots: 'M44,40 L104,40 M60,22 L60,40 M74,22 L74,40 M88,22 L88,40 M44,108 L196,108',
     loafers: 'M96,80 C110,82 128,82 140,80 M100,84 L136,84',
     trail: 'M76,54 L90,76 M90,58 L104,80 M30,86 L60,78 L80,86 L110,80 L130,88 M24,102 L200,102',
+    ballet: 'M70,86 C90,92 120,92 140,88 M96,88 C100,95 108,95 112,88',
+    heels: 'M62,64 C82,72 112,82 142,94',
   }[k]
   return `<svg viewBox="0 0 220 130" class="flat shoe" aria-hidden="true">
     <path class="line" d="${upper}" /><path class="line" d="${sole}" /><path class="detail" d="${extra}" />

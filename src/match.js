@@ -25,7 +25,7 @@ export function rankCreators(sum, dresses, creators) {
   const mine = vibeVector(sum)
   return creators
     .map((c) => {
-      const score = cosine(mine, listVector(c.vibes)) * dressFit(dresses, c.dresses)
+      const score = cosine(mine, listVector(c.vibes)) * dressFit(dresses, c.dresses) * (c.niche ? 1.3 : 1)
       const shared = c.vibes.filter((v) => mine[v])
       return { ...c, score, shared }
     })
@@ -45,7 +45,8 @@ export function rankBrands(sum, dresses, budget, brands) {
       // brands right at the budget are usually the upgrade people are after, so they get a small push
       const tier = 1 - (budget - b.tier) * 0.12
       // fit only counts once the brand is in the right world at all, otherwise every baggy brand floats up
-      const score = vibe > 0 ? (vibe * 0.65 + (cutHit ? 0.2 : 0) + (fitHit ? 0.1 : 0)) * tier * dressFit(dresses, b.dresses) : 0
+      // small labels are the point of this, so they win ties against the mall brands
+      const score = vibe > 0 ? (vibe * 0.65 + (cutHit ? 0.2 : 0) + (fitHit ? 0.1 : 0)) * tier * dressFit(dresses, b.dresses) * (b.niche ? 1.25 : 1) : 0
       const why = []
       if (cutHit) why.push(`${CUTS[cutHit].name.toLowerCase()} ${cutHit === 'wide' ? 'pants' : 'jeans'}`)
       if (fitHit && !cutHit) why.push(`${sum.fit} fits`)

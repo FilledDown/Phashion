@@ -101,7 +101,7 @@ export function harmony(a, b) {
 // together, how much the pieces match what you picked, and the colors you liked while swiping
 export function buildOutfits(items, prefs = {}, liked = [], limit = 6) {
   const by = (c) => items.filter((i) => i.cat === c)
-  const tops = by('tops'), bottoms = by('pants'), jackets = [null, ...by('jackets')], shoes = by('shoes')
+  const tops = by('tops'), bottoms = [...by('pants'), ...by('skirts')], jackets = [null, ...by('jackets')], shoes = by('shoes')
   const likedLab = liked.map((h) => toLab([1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))))
   const likes = (it) => (it.type && prefs[it.cat]?.includes(it.type) ? 0.12 : 0)
   const near = (it) => (likedLab.length && Math.min(...likedLab.map((l) => dist(l, it.lab))) < 0.12 ? 0.06 : 0)

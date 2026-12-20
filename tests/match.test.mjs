@@ -114,3 +114,15 @@ test('every flat draws', () => {
   for (const svg of all) assert.match(svg.trim(), /^<svg[\s\S]*<\/svg>$/)
   assert.ok(!/NaN|undefined/.test(all.join('')))
 })
+
+test('skipping every outfit still gives brands and creators from the wardrobe picks', () => {
+  const dna = fresh()
+  for (let i = 0; i < 16; i++) swipe(dna, { ...baggyStreet, id: 'n' + i }, -1)
+  dna.picks.pants = ['baggy']
+  dna.picks.tops = ['hoodie']
+  const sum = summary(dna)
+  assert.ok(sum.fromPicks)
+  assert.equal(sum.vibes[0][0], 'street')
+  assert.ok(rankBrands(sum, 'men', 2, brands).length > 0)
+  assert.ok(rankCreators(sum, 'men', creators).length > 0)
+})
