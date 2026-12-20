@@ -58,6 +58,19 @@ export function rankBrands(sum, dresses, budget, brands) {
     .sort((a, b) => b.score - a.score)
 }
 
+// tiktoks that look like the answers: same aesthetics, cut and fit, minus the ones they already passed on
+export function rankVideos(sum, dresses, outfits, swiped = []) {
+  const mine = vibeVector(sum)
+  const nope = new Set(swiped.filter(([, v]) => v < 0).map(([id]) => id))
+  const cuts = sum.cuts.filter(([, s]) => s > 0).slice(0, 2).map(([k]) => k)
+  return outfits
+    .filter((o) => o.tiktok && !nope.has(o.id) && (dresses === 'all' || o.dresses === dresses || o.dresses === 'all'))
+    .map((o) => ({ ...o, score: cosine(mine, listVector(o.vibes)) + (cuts.includes(o.cut) ? 0.25 : 0) + (o.fit === sum.fit ? 0.1 : 0) }))
+    .filter((o) => o.score > 0.1)
+    .sort((a, b) => b.score - a.score)
+    .filter((o, i, all) => all.slice(0, i).filter((x) => x.by === o.by).length < 2) // two per creator, so it isn't one person's feed
+}
+
 export const searchLinks = {
   tiktok: (q) => `https://www.tiktok.com/search?q=${encodeURIComponent(q)}`,
   pinterest: (q) => `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`,

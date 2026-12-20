@@ -1,7 +1,7 @@
 import { CUTS, JACKETS, SHOES, TOP_KINDS, jacketFlat, jeans, shoeFlat, skirtFlat, topFlat } from './flats.js'
 import { FITS, PICKS, SEASONS, VIBES, fresh, nextCard, pick, queries, shownPicks, summary, swipe, title } from './dna.js'
 import { allItems, buildOutfits, readColor, removeItem, saveItem } from './closet.js'
-import { TIERS, TIER_NOTE, rankBrands, rankCreators, searchLinks } from './match.js'
+import { TIERS, TIER_NOTE, rankBrands, rankCreators, rankVideos, searchLinks } from './match.js'
 import { compact, findChannels } from './youtube.js'
 import { cutTips, fitTips, seasonTips, vibeTips } from './tips.js'
 
@@ -301,6 +301,14 @@ function paintResults() {
         <div class="links">${Object.entries(c.links).map(([p, url]) => `<a href="${url}" target="_blank" rel="noopener">${{ x: 'X', youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' }[p]} ↗</a>`).join('')}${c.video ? `<button type="button" class="watch" data-video="${c.video}">Watch a fit</button>` : ''}</div></div>
       </article>`).join('')
     : '<p class="empty">No hand-picked creators for this exact mix yet. The live results below have plenty.</p>'
+
+  const vids = rankVideos(sum, dresses, outfits, dna.swiped).slice(0, 6)
+  $('#videos').innerHTML = vids.length
+    ? vids.map((v) => `<figure class="vid">
+        <iframe src="https://www.tiktok.com/player/v1/${v.tiktok}?autoplay=1&muted=1&loop=1&rel=0&description=0&music_info=0" loading="lazy" allow="autoplay; encrypted-media; fullscreen" title="Outfit video by @${v.by}"></iframe>
+        <figcaption><a href="https://www.tiktok.com/@${v.by}/video/${v.tiktok}" target="_blank" rel="noopener">@${v.by}</a> · ${v.vibes.map((x) => VIBES[x]).join(', ')}</figcaption>
+      </figure>`).join('')
+    : '<p class="empty">No videos close enough to your answers yet.</p>'
 
   const qs = queries(sum, dresses)
   $('#dig').innerHTML = qs.map((q) => `<div class="dig-row"><strong>${q}</strong>${Object.entries(searchLinks).map(([p, fn]) => `<a href="${fn(q)}" target="_blank" rel="noopener" class="p-${p}">${{ tiktok: 'TikTok', pinterest: 'Pinterest', youtube: 'YouTube', instagram: 'Instagram' }[p]} ↗</a>`).join('')}</div>`).join('')

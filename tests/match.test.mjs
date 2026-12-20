@@ -126,3 +126,15 @@ test('skipping every outfit still gives brands and creators from the wardrobe pi
   assert.ok(rankBrands(sum, 'men', 2, brands).length > 0)
   assert.ok(rankCreators(sum, 'men', creators).length > 0)
 })
+
+test('tiktoks follow the answers and skip ones they passed on', async () => {
+  const { rankVideos } = await import('../src/match.js')
+  const dna = fresh()
+  for (let i = 0; i < 3; i++) swipe(dna, { ...baggyStreet, id: 'a' + i }, 1)
+  const passed = outfits.find((o) => o.tiktok && o.vibes[0] === 'street' && o.dresses === 'men')
+  dna.swiped.push([passed.id, -1])
+  const vids = rankVideos(summary(dna), 'men', outfits, dna.swiped)
+  assert.ok(vids.length >= 3)
+  assert.ok(vids.slice(0, 3).every((v) => v.vibes.includes('street') || v.vibes.includes('skate')))
+  assert.ok(vids.every((v) => v.dresses === 'men' && v.id !== passed.id))
+})
